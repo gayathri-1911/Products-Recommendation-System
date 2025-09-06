@@ -234,10 +234,13 @@ async def login(user_data: UserLogin):
         # Create access token
         access_token = create_access_token(data={"sub": user["user_id"]})
         
+        # Remove MongoDB _id from response
+        user_response = {k: v for k, v in user.items() if k != '_id'}
+        
         return {
             "access_token": access_token,
             "token_type": "bearer",
-            "user": user
+            "user": user_response
         }
     except HTTPException:
         raise
