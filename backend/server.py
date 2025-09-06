@@ -321,14 +321,18 @@ async def get_user_history(current_user: str = Depends(get_current_user)):
         products = await db.products.find({"product_id": {"$in": product_ids}}).to_list(None)
         product_dict = {p["product_id"]: p for p in products}
         
-        # Combine interaction and product data
+        # Combine interaction and product data, removing MongoDB _id fields
         history = []
         for interaction in interactions:
             product = product_dict.get(interaction["product_id"])
             if product:
+                # Remove MongoDB _id fields to avoid serialization issues
+                clean_interaction = {k: v for k, v in interaction.items() if k != '_id'}
+                clean_product = {k: v for k, v in product.items() if k != '_id'}
+                
                 history.append({
-                    "interaction": interaction,
-                    "product": product
+                    "interaction": clean_interaction,
+                    "product": clean_product
                 })
         
         return history
