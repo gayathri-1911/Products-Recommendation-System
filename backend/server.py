@@ -204,6 +204,9 @@ async def signup(user_data: UserCreate):
         # Create access token
         access_token = create_access_token(data={"sub": user.user_id})
         
+        # Remove MongoDB _id from response
+        user_dict.pop('_id', None)
+        
         return {
             "access_token": access_token,
             "token_type": "bearer",
